@@ -22,7 +22,11 @@
 
 ### 安装
 
-`pip install git+https://github.com/TencentCloud/tencentcloud-cls-sdk-python.git@v1.0.9`
+`pip install tencentcloud-cls-sdk-python`
+
+也可以安装指定版本：
+
+`pip install git+https://github.com/TencentCloud/tencentcloud-cls-sdk-python.git@v1.0.10`
 
 ### Host
 

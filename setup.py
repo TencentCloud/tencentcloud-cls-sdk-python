@@ -19,52 +19,36 @@ except ImportError:
     from distutils.core import setup
 
 import re
-import sys
 
-requirements_py3 = [
+# 依赖必须带 python_version 标记。旧写法按“打包机器”的 Python 版本挑选列表，
+# 打出来的 wheel 会把 Requires-Dist 写死，安装方用 3.13 也会被锁到 protobuf 3.x / lz4 3.1.2。
+requirements = [
     'six',
     'requests',
-    'protobuf>=3.4.0,<4.0.0',
-    'lz4<=3.1.2',
     'python-dateutil',
-    'python-snappy<=0.6.0'
+    # Python 2 只能用 protobuf 3.4.0 及更早版本
+    'protobuf<=3.4.0; python_version < "3"',
+    # 3.7 及以下没有可用的 protobuf 4 官方支持，继续限制在 3.x
+    'protobuf>=3.4.0,<4.0.0; python_version >= "3" and python_version < "3.8"',
+    # 3.8+ 放开到 7.x。上限 <8 是为了和 wandb 等常见依赖的 protobuf<8 对齐；
+    # 当前 cls_pb2.py 已在 4/5/6/7 上验证过序列化
+    'protobuf>=3.4.0,<8; python_version >= "3.8"',
+    # lz4 3.1.2 没有 3.9+ 的预编译包，继续加上限会导致新 Python 只能源码编译
+    'lz4<=3.1.2; python_version < "3.9"',
+    'lz4>=3.1.2; python_version >= "3.9"',
+    'python-snappy<=0.6.0; python_version < "3.10"',
+    # 3.10+ 去掉 <=0.7.0，允许安装 0.7.3；上传日志不依赖 snappy，拉日志才用
+    'python-snappy>=0.7.0; python_version >= "3.10"',
+    'enum34; python_version < "3"',
+    'futures; python_version < "3"',
 ]
 
-requirements_py31 = [
-    'six',
-    'requests',
-    'protobuf>=3.4.0,<4.0.0',
-    'lz4<=3.1.2',
-    'python-dateutil',
-    'python-snappy<=0.7.0'
-]
-
-requirements_py2 = [
-    'six==1.14.0',
-    'requests==2.23.0',
-    'protobuf<=3.4.0',
-    'lz4<=3.1.2',
-    'python-dateutil',
-    'python-snappy<=0.6.0',
-    'enum',
-    'futures'
-]
-
-requirements = []
-major = sys.version_info[0]
-minor = sys.version_info[1]
-if major == 2:
-    requirements = requirements_py2
-elif major == 3:
-    if minor < 10:
-        requirements = requirements_py3
-    else:
-        requirements = requirements_py31
-
+# 不要把顶层 tencentcloud 打成普通包。一旦发布空的 tencentcloud/__init__.py，
+# 后安装本 SDK 会覆盖云 API SDK 的同名文件，导致 tencentcloud.__version__ 丢失。
+# tencentcloud 作为命名空间，只发布 log 子包即可与 tencentcloud-sdk-python 共存。
 packages = [
-    'tencentcloud',
     'tencentcloud.log',
-    'tencentcloud/log/consumer'
+    'tencentcloud.log.consumer',
 ]
 
 version = ''
@@ -76,13 +60,15 @@ classifiers = [
     'Development Status :: 5 - Production/Stable',
     'License :: OSI Approved :: MIT License',
     'Operating System :: OS Independent',
-    'Programming Language :: Python :: 2.6',
     'Programming Language :: Python :: 2.7',
-    'Programming Language :: Python :: 3.3',
-    'Programming Language :: Python :: 3.4',
-    'Programming Language :: Python :: 3.5',
     'Programming Language :: Python :: 3.6',
     'Programming Language :: Python :: 3.7',
+    'Programming Language :: Python :: 3.8',
+    'Programming Language :: Python :: 3.9',
+    'Programming Language :: Python :: 3.10',
+    'Programming Language :: Python :: 3.11',
+    'Programming Language :: Python :: 3.12',
+    'Programming Language :: Python :: 3.13',
     'Programming Language :: Python :: Implementation :: PyPy',
 ]
 
