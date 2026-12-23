@@ -43,10 +43,11 @@ requirements = [
     'futures; python_version < "3"',
 ]
 
-# 不要把顶层 tencentcloud 打成普通包。一旦发布空的 tencentcloud/__init__.py，
-# 后安装本 SDK 会覆盖云 API SDK 的同名文件，导致 tencentcloud.__version__ 丢失。
-# tencentcloud 作为命名空间，只发布 log 子包即可与 tencentcloud-sdk-python 共存。
+# Python 2 必须带上 tencentcloud/__init__.py，否则无法 import tencentcloud.log。
+# 该文件是命名空间初始化，并会在云 API SDK 已安装时补回 __version__，
+# 避免后安装本 SDK 覆盖空文件后，tencentcloud.__version__ 丢失。
 packages = [
+    'tencentcloud',
     'tencentcloud.log',
     'tencentcloud.log.consumer',
 ]
