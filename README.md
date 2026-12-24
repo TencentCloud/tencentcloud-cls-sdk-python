@@ -28,6 +28,10 @@
 
 `pip install git+https://github.com/TencentCloud/tencentcloud-cls-sdk-python.git@v1.0.10`
 
+Python 3 安装本 SDK 时不再覆盖 `tencentcloud/__init__.py`，这样和云 API SDK 共存时，卸载本 SDK 不会删掉云 API SDK 的命名空间入口。Python 2 仍会安装该文件，否则无法导入 `tencentcloud.log`。
+
+如果从 1.0.9 升级后，云 API SDK 报 `module 'tencentcloud' has no attribute '__version__'`，先重新打开解释器；若仍失败，强制重装当前已安装的云 API SDK，例如 `pip install --force-reinstall --no-deps tencentcloud-sdk-python`。
+
 ### Host
 
 `https://cloud.tencent.com/document/product/614/18940` 使用API日志上传域名

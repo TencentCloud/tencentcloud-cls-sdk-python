@@ -1,10 +1,10 @@
 # -*- coding: utf-8 -*-
-"""tencentcloud 命名空间初始化。
+"""tencentcloud 命名空间初始化，仅 Python 2 安装使用。
 
-Python 2 不能把没有 __init__.py 的目录当成包，所以这个文件必须存在。
-同时不能再发空文件：后安装本 SDK 会覆盖云 API SDK 的同名文件，
-而云 API SDK 会读取 tencentcloud.__version__。这里把 tencentcloud
-做成可跨发行版拼路径的命名空间，并在云 API SDK 已安装时从元数据补回版本号。
+Python 2 不能把没有 __init__.py 的目录当成包，所以这个文件必须留给 2.7。
+Python 3 的 wheel 不再安装它，避免覆盖并在卸载时删掉云 API SDK 的同名文件。
+这里把 tencentcloud 做成可跨发行版拼路径的命名空间，并在云 API SDK 已安装时
+从元数据补回版本号。
 """
 
 from __future__ import absolute_import
