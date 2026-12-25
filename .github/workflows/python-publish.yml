@@ -26,6 +26,21 @@ jobs:
       - name: Build package
         run: python -m build
 
+      - name: Check Python 3 wheel layout
+        run: |
+          python - <<'PY'
+          import glob, os, zipfile
+          wheels = glob.glob('dist/*.whl')
+          assert len(wheels) == 1, wheels
+          wheel = wheels[0]
+          assert 'py3-none-any' in os.path.basename(wheel), wheel
+          assert 'py2.py3-none-any' not in os.path.basename(wheel), wheel
+          with zipfile.ZipFile(wheel) as zf:
+              names = zf.namelist()
+          assert 'tencentcloud/__init__.py' not in names, names
+          assert 'tencentcloud/log/__init__.py' in names, names
+          PY
+
       - name: Publish to PyPI
         uses: pypa/gh-action-pypi-publish@release/v1
         with:
