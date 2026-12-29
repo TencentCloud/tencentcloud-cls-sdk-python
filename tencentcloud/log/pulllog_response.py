@@ -30,7 +30,8 @@ class PullLogResponse(LogResponse):
         self.next_offset = self.resp['Response']["NextOffset"]
         self.log_groups = []
         self._parse_log_groups(self.resp['Response']["Message"])
-        self.flatten_logs_json = []
+        self.flatten_logs_json = None
+        self.log_groups_json = None
 
     def decompress_resp(self, resp):
         import snappy
@@ -64,7 +65,7 @@ class PullLogResponse(LogResponse):
         return self.next_offset
 
     def get_log_count(self):
-        return len(self.get_flatten_logs_json())
+        return self.get_log_count_from_group(self.log_groups)
 
     def get_log_group_count(self):
         return len(self.log_groups)
@@ -118,11 +119,7 @@ class PullLogResponse(LogResponse):
 
     @staticmethod
     def get_log_count_from_group(log_groups):
-        count = 0
-        for log_group in log_groups:
-            for log in log_group.Logs:
-                count += 1
-        return count
+        return sum(len(group.logs) for group in log_groups)
 
     @staticmethod
     def log_groups_to_flattern_list(log_groups, time_as_str=None):
@@ -143,8 +140,10 @@ class PullLogResponse(LogResponse):
         return flatten_logs_json
 
     def get_flatten_logs_json(self, time_as_str=None):
+        if time_as_str:
+            return self.log_groups_to_flattern_list(self.log_groups, time_as_str=True)
         if self.flatten_logs_json is None:
-            self.flatten_logs_json = self.log_groups_to_flattern_list(self.log_groups, time_as_str=time_as_str)
+            self.flatten_logs_json = self.log_groups_to_flattern_list(self.log_groups)
 
         return self.flatten_logs_json
 
